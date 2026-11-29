@@ -59,3 +59,16 @@ it.each([false, true])("highlights only the referral tab on /learn/affiliate (ha
   expect(screen.getByRole("link", { name: "รายได้จากลิงก์แนะนำ" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("link", { name: "รายการที่สั่งซื้อ" })).not.toHaveAttribute("aria-current");
 });
+
+it("puts the selected shop's pages first, then a divider, then the account's", () => {
+  const { container } = render(<DashboardNavigation hasShop isAdmin />);
+  expect(screen.getAllByRole("link").map(link => link.textContent)).toEqual(["ร้านค้าของฉัน", "Analytics", "ตั้งค่า", "รายการที่สั่งซื้อ", "รายได้จากลิงก์แนะนำ", "แอดมิน"]);
+  const divider = container.querySelector("hr");
+  expect(divider?.previousElementSibling?.textContent).toBe("ตั้งค่า");
+  expect(divider?.nextElementSibling?.textContent).toBe("รายการที่สั่งซื้อ");
+});
+
+it("keeps the mobile bar free of dividers", () => {
+  const { container } = render(<DashboardNavigation mobile hasShop />);
+  expect(container.querySelector("hr")).toBeNull();
+});

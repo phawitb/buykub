@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
 import { usePathname } from "next/navigation";
 
-const sellerItems = [
-  { href: "/dashboard/products", label: "ร้านค้าของฉัน", icon: "product" },
+type NavItem = { href: string; label: string; shortLabel?: string; icon: string; group?: "shop" };
+
+// Pages about the shop picked in the switcher come first; the rest belong to the account.
+const sellerItems: NavItem[] = [
+  { href: "/dashboard/products", label: "ร้านค้าของฉัน", icon: "product", group: "shop" },
+  { href: "/dashboard/analytics", label: "Analytics", icon: "analytics", group: "shop" },
+  { href: "/dashboard/settings", label: "ตั้งค่า", icon: "settings", group: "shop" },
   { href: "/learn", label: "รายการที่สั่งซื้อ", icon: "order" },
   { href: "/learn/affiliate", label: "รายได้จากลิงก์แนะนำ", shortLabel: "ลิงก์แนะนำ", icon: "referral" },
-  { href: "/dashboard/analytics", label: "Analytics", icon: "analytics" },
-  { href: "/dashboard/settings", label: "ตั้งค่า", icon: "settings" },
 ];
 
 function NavIcon({ name }: { name: string }) {
@@ -34,7 +38,7 @@ function NavIcon({ name }: { name: string }) {
 
 export function DashboardNavigation({ mobile = false, hasShop, isAdmin = false }: { mobile?: boolean; hasShop: boolean; isAdmin?: boolean }) {
   const pathname = usePathname();
-  const items: { href: string; label: string; shortLabel?: string; icon: string }[] = [...(hasShop ? sellerItems : [
+  const items: NavItem[] = [...(hasShop ? sellerItems : [
     { href: "/learn", label: "รายการที่สั่งซื้อ", icon: "order" },
     { href: "/learn/affiliate", label: "รายได้จากลิงก์แนะนำ", shortLabel: "ลิงก์แนะนำ", icon: "referral" },
     { href: "/dashboard/products?create=1", label: "เปิดร้าน", icon: "product" },
@@ -53,32 +57,35 @@ export function DashboardNavigation({ mobile = false, hasShop, isAdmin = false }
       }
       style={mobile ? { gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` } : undefined}
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
+        const divides = !mobile && index > 0 && items[index - 1].group === "shop" && item.group !== "shop";
         const active = item.href === current ||
           (item.href === "/dashboard/analytics" && pathname.startsWith("/dashboard/orders"));
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={
-              mobile
-                ? `relative flex min-w-0 flex-col items-center gap-1 px-1 py-3 text-[10px] ${
-                    active ? "text-accent" : "text-muted"
-                  }`
-                : `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                    active
-                      ? "bg-accent-soft text-accent"
-                      : "text-ink-soft hover:bg-paper hover:text-ink"
-                  }`
-            }
-          >
-            <NavIcon name={item.icon} />
-            <span className="truncate">{mobile ? item.shortLabel ?? item.label : item.label}</span>
-            {mobile && active && (
-              <span className="absolute bottom-0 h-0.5 w-6 rounded-full bg-accent" />
-            )}
-          </Link>
+          <Fragment key={item.href}>
+            {divides && <hr className="my-2 border-line" />}
+            <Link
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={
+                mobile
+                  ? `relative flex min-w-0 flex-col items-center gap-1 px-1 py-3 text-[10px] ${
+                      active ? "text-accent" : "text-muted"
+                    }`
+                  : `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                      active
+                        ? "bg-accent-soft text-accent"
+                        : "text-ink-soft hover:bg-paper hover:text-ink"
+                    }`
+              }
+            >
+              <NavIcon name={item.icon} />
+              <span className="truncate">{mobile ? item.shortLabel ?? item.label : item.label}</span>
+              {mobile && active && (
+                <span className="absolute bottom-0 h-0.5 w-6 rounded-full bg-accent" />
+              )}
+            </Link>
+          </Fragment>
         );
       })}
     </nav>
