@@ -6,10 +6,6 @@ import type {
   ProductImage,
   ProductKeyRecord,
 } from "@/features/products/model";
-import {
-  DEFAULT_PDF_PREVIEW_PREFERENCES,
-  normalizePdfPreviewPreferences,
-} from "@/features/products/pdf/preferences";
 import { normalizePreviewImages } from "@/features/products/previews";
 import { isMissingColumnError } from "@/lib/supabase/missing-column";
 import { getSellerContext } from "@/lib/supabase/seller-context";
@@ -38,7 +34,7 @@ export default async function EditProductPage({
   const row = () => supabase.from("products").select(PRODUCT_FIELDS).eq("id", id).eq("shop_id", shop.id).maybeSingle();
   const rowWithPages = () => supabase.from("products").select(PRODUCT_FIELDS_WITH_PAGES).eq("id", id).eq("shop_id", shop.id).maybeSingle();
 
-  const [productResult, { data: slugRows }, { data: keyRows }, previewResult, preferences, affiliateResult] = await Promise.all([
+  const [productResult, { data: slugRows }, { data: keyRows }, previewResult, affiliateResult] = await Promise.all([
     // The page count is newer than some databases this runs against, and the
     // editor has to open whether or not that migration has been applied.
     rowWithPages().then(async (result) => {
@@ -57,11 +53,6 @@ export default async function EditProductPage({
       .order("created_at", { ascending: false }),
     // Read on its own so a database without the column still opens the editor.
     supabase.from("products").select("preview_images").eq("id", id).eq("shop_id", shop.id).maybeSingle(),
-    supabase
-      .from("seller_pdf_preferences")
-      .select("preview_page_count, watermark_enabled, watermark_text, blur_strength, watermark_opacity")
-      .eq("user_id", user.id)
-      .maybeSingle(),
     // Read on its own so a database without referral links still opens the editor.
     supabase.from("products").select("affiliate_rate_bp").eq("id", id).eq("shop_id", shop.id).maybeSingle<{ affiliate_rate_bp: number | null }>(),
   ]);
@@ -131,11 +122,6 @@ export default async function EditProductPage({
       shopId={shop.id}
       userId={user.id}
       shopName={shop.name}
-      pdfPreferences={
-        preferences.error || !preferences.data
-          ? DEFAULT_PDF_PREVIEW_PREFERENCES
-          : normalizePdfPreviewPreferences(preferences.data)
-      }
       existingSlugs={(slugRows ?? [])
         .map((row) => row.slug)
         .filter((slug): slug is string => Boolean(slug))}
