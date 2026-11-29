@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
-import { BRAND_DOMAIN, BRAND_NAME } from "@/lib/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { DashboardMain } from "./DashboardMain";
 import { DashboardNavigation } from "./DashboardNavigation";
 import { SignOutButton } from "./SignOutButton";
@@ -33,8 +33,9 @@ export function DashboardLayoutContent({
   activeShopId?: string | null;
   isAdmin?: boolean;
 }) {
-  const displayName = shop?.name ?? user.fullName ?? user.email ?? BRAND_NAME;
-  const avatarUrl = shop?.avatarUrl ?? user.avatarUrl;
+  // The footer is the signed-in Google account; the shop lives in the switcher above.
+  const displayName = user.fullName ?? user.email ?? BRAND_NAME;
+  const avatarUrl = user.avatarUrl;
 
   return (
     <div className="flex min-h-screen flex-col sm:flex-row">
@@ -62,6 +63,7 @@ export function DashboardLayoutContent({
               <img
                 src={avatarUrl}
                 alt=""
+                referrerPolicy="no-referrer"
                 className="h-9 w-9 rounded-full object-cover"
               />
             ) : (
@@ -71,10 +73,8 @@ export function DashboardLayoutContent({
             )}
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-medium text-ink">{displayName}</p>
-              {shop?.slug && (
-                <p className="mt-0.5 truncate text-[10px] text-muted">
-                  {BRAND_DOMAIN}/{shop.slug}
-                </p>
+              {user.email && user.email !== displayName && (
+                <p className="mt-0.5 truncate text-[10px] text-muted">{user.email}</p>
               )}
             </div>
           </div>

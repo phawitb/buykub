@@ -25,8 +25,10 @@ describe("DashboardLayoutContent", () => {
       </DashboardLayoutContent>,
     );
 
-    expect(screen.getByText("ร้านตัวอย่าง")).toBeInTheDocument();
-    expect(screen.getByText("buykub.com/example")).toBeInTheDocument();
+    // The footer shows the signed-in account, not the shop.
+    expect(screen.getByText("Owner")).toBeInTheDocument();
+    expect(screen.getByText("owner@example.com")).toBeInTheDocument();
+    expect(screen.queryByText("buykub.com/example")).not.toBeInTheDocument();
     expect(screen.getByText("เนื้อหา")).toBeInTheDocument();
     for (const logo of screen.getAllByRole("link", { name: "BUYKUB" })) {
       expect(logo).toHaveAttribute("href", "/");
