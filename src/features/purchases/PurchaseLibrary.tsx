@@ -38,7 +38,8 @@ function ProductCard({ coverUrl, children }: { coverUrl?: string | null; childre
   );
 }
 
-const actionRow = "mt-4 flex flex-wrap gap-2 sm:mt-auto sm:pt-4";
+// Actions follow the details directly, so a shorter card never leaves a gap above its button.
+const actionRow = "mt-4 flex flex-wrap gap-2";
 
 function ShopTryouts({ tryouts }: { tryouts: ShopTryout[] }) {
   return (
@@ -60,7 +61,7 @@ function ShopTryouts({ tryouts }: { tryouts: ShopTryout[] }) {
                 ? <div className={actionRow}><a href={tryout.href} className="secondary-button">{tryoutLabels.file}</a></div>
                 : <div className={actionRow}><Link href={tryout.href} className="primary-button group">{tryoutLabels[tryout.kind]}<ArrowRightIcon className="size-4 transition-transform duration-[200ms] ease-out group-hover:translate-x-0.5" /></Link>{tryout.pdfHref && <PdfButton href={tryout.pdfHref} />}</div>
             ) : (
-              <p className="mt-4 text-xs leading-6 text-muted sm:mt-auto sm:pt-4">ยังไม่ได้อัปโหลดไฟล์ของสินค้านี้</p>
+              <p className="mt-4 text-xs leading-6 text-muted">ยังไม่ได้อัปโหลดไฟล์ของสินค้านี้</p>
             )}
           </ProductCard>
         ))}
@@ -119,7 +120,7 @@ export function PurchaseLibrary({ purchases, failed = false, tryouts = [] }: { p
                 ) : purchase.referral ? (
                   <div className={actionRow}><ReferralButton productId={purchase.referral.productId} rateBp={purchase.referral.rateBp} priceCents={purchase.referral.priceCents} name={purchase.name} /></div>
                 ) : (
-                  <p className="mt-4 text-xs leading-6 text-muted sm:mt-auto sm:pt-4">{purchase.status === "refunded" ? "รายการนี้คืนเงินแล้ว สิทธิ์เข้าถึงสินค้าสิ้นสุดลง" : purchase.status === "expired" ? "สิทธิ์ของรายการนี้หมดอายุแล้ว" : "ยังไม่สามารถเปิดสินค้าจากรายการนี้ได้"}</p>
+                  <p className="mt-4 text-xs leading-6 text-muted">{purchase.status === "refunded" ? "รายการนี้คืนเงินแล้ว สิทธิ์เข้าถึงสินค้าสิ้นสุดลง" : purchase.status === "expired" ? "สิทธิ์ของรายการนี้หมดอายุแล้ว" : "ยังไม่สามารถเปิดสินค้าจากรายการนี้ได้"}</p>
                 )}
               </ProductCard>
             ))}
