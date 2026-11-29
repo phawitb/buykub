@@ -76,7 +76,6 @@ export function PurchaseLibrary({ purchases, failed = false, tryouts = [] }: { p
     <div className="mx-auto max-w-5xl">
       <header className="mb-8">
         <h1 className="text-2xl font-bold text-ink sm:text-3xl">รายการที่สั่งซื้อ</h1>
-        <p className="mt-3 text-sm leading-7 text-muted">คอร์สเรียน ไฟล์ และคีย์ที่ซื้อไว้ รวมอยู่ในบัญชีของคุณ</p>
       </header>
       {failed ? (
         <section role="alert" className="rounded-2xl border border-line bg-paper-dim/40 px-6 py-12 text-center">
@@ -125,7 +124,6 @@ export function PurchaseLibrary({ purchases, failed = false, tryouts = [] }: { p
               </ProductCard>
             ))}
           </div>
-          <p className="mt-6 text-xs leading-6 text-muted">คอร์สผูกกับบัญชี Google ที่ใช้ซื้อ ส่วนไฟล์และคีย์ที่ซื้อโดยไม่ได้เข้าสู่ระบบจะแสดงเมื่ออีเมลตอนซื้อตรงกับอีเมลบัญชี Google นี้</p>
         </>
       )}
       {tryouts.length > 0 && <ShopTryouts tryouts={tryouts} />}
