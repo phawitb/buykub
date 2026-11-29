@@ -1,4 +1,5 @@
 import { DashboardLayoutContent } from "@/app/dashboard/DashboardLayoutContent";
+import { dashboardLayoutProps } from "@/app/dashboard/layout-props";
 import { getSellerContext } from "@/lib/supabase/seller-context";
 import { ratePercent } from "@/lib/affiliates/referral";
 import { AffiliatePayoutForm } from "./AffiliatePayoutForm";
@@ -15,7 +16,8 @@ const dateLabel = (value: string) => new Date(value).toLocaleDateString("th-TH",
 
 /** What the signed-in buyer earned from referral links, and where to send it. */
 export default async function AffiliatePage() {
-  const { supabase, user, shop } = await getSellerContext();
+  const context = await getSellerContext();
+  const { supabase, user } = context;
   const [{ data, error }, { data: profile }] = await Promise.all([
     supabase.rpc("my_affiliate_commissions"),
     supabase.from("affiliate_payout_profiles")
@@ -26,10 +28,7 @@ export default async function AffiliatePage() {
   const total = (status: Commission["status"]) => commissions.filter(row => row.status === status).reduce((sum, row) => sum + Number(row.amount_cents), 0);
 
   return (
-    <DashboardLayoutContent
-      user={{ email: user.email ?? null, fullName: user.user_metadata?.full_name ?? null, avatarUrl: user.user_metadata?.avatar_url ?? null }}
-      shop={shop ? { name: shop.name, slug: shop.slug, avatarUrl: shop.avatar_url } : null}
-    >
+    <DashboardLayoutContent {...dashboardLayoutProps(context)}>
       <div className="mx-auto max-w-4xl">
         <h1 className="text-2xl font-bold text-ink sm:text-3xl">รายได้จากลิงก์แนะนำ</h1>
         <p className="mt-3 text-sm leading-7 text-muted">กดปุ่ม “ชวนเพื่อน” ที่สินค้าซึ่งคุณซื้อแล้วเพื่อคัดลอกลิงก์ เมื่อมีคนซื้อผ่านลิงก์ภายใน 30 วัน คุณจะได้ค่าคอมตาม % ที่ร้านค้ากำหนด ถ้าผู้ซื้อใช้โค้ดส่วนลดของร้าน ค่าคอมคิดจากราคาหลังหักส่วนลด</p>
