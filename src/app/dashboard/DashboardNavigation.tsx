@@ -10,9 +10,10 @@ type NavItem = { href: string; label: string; shortLabel?: string; icon: string;
 const sellerItems: NavItem[] = [
   { href: "/dashboard/products", label: "ร้านค้าของฉัน", icon: "product", group: "shop" },
   { href: "/dashboard/analytics", label: "Analytics", icon: "analytics", group: "shop" },
-  { href: "/dashboard/settings", label: "ตั้งค่า", icon: "settings", group: "shop" },
   { href: "/learn", label: "รายการที่สั่งซื้อ", icon: "order" },
   { href: "/learn/affiliate", label: "รายได้จากลิงก์แนะนำ", shortLabel: "ลิงก์แนะนำ", icon: "referral" },
+  // Payout details belong to the account and are shared by all of its shops.
+  { href: "/dashboard/settings", label: "ตั้งค่า", icon: "settings" },
 ];
 
 function NavIcon({ name }: { name: string }) {

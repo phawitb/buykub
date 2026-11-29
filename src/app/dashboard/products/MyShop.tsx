@@ -32,6 +32,15 @@ const EDITOR_COPY: Record<EditingSection, { title: string; description: string }
   cover: { title: "เปลี่ยนรูปปก", description: "อัปโหลดภาพของคุณ หรือสุ่มจากภาพธรรมชาติที่เตรียมไว้" },
 };
 
+/** Payout details belong to the account: a new shop takes the profile its siblings already share. */
+async function copyPayoutProfile(shopId: string) {
+  const supabase = createClient();
+  const { data } = await supabase.from("seller_payout_profiles")
+    .select("payout_method, promptpay_id, bank_details, full_name_th, contact_phone, national_id, address_line, subdistrict, district, province, postal_code")
+    .neq("shop_id", shopId).limit(1).maybeSingle();
+  if (data) await supabase.from("seller_payout_profiles").insert({ shop_id: shopId, ...data });
+}
+
 export function MyShop({ initial, userId, products, desiredSlug = "", saveAppearance, saveProductOrder }: {
   initial: Shop | null;
   userId: string;
@@ -130,7 +139,10 @@ export function MyShop({ initial, userId, products, desiredSlug = "", saveAppear
       if (editing === "bio" || editing === "create") setBio(payload.bio ?? "");
       setShopId(id); setPersistedSlug(payload.slug); setSaved(true); setEditing(null);
       // A new shop becomes the one the dashboard manages; the oldest stays the default otherwise.
-      if (!shopId && id && !saveAppearance) await selectActiveShop(id).catch(() => undefined);
+      if (!shopId && id && !saveAppearance) {
+        await copyPayoutProfile(id).catch(() => undefined);
+        await selectActiveShop(id).catch(() => undefined);
+      }
       if (!(await invalidatePublicCatalog())) setError(CATALOG_REFRESH_WARNING);
       if (!shopId && !saveAppearance) router.replace("/dashboard/products");
       router.refresh();

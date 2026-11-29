@@ -141,13 +141,15 @@ it("atomically upserts all payout identity and payment fields to the private tab
   const user = userEvent.setup();
   vi.clearAllMocks();
   database.from.mockReturnValue(database.query);
-  for (const method of [database.query.upsert, database.query.select]) method.mockReturnValue(database.query);
-  database.query.single.mockResolvedValue({ data: { shop_id: "shop-1" }, error: null });
-  render(<SettingsForm userId="user-1" initial={{ ...identity, id: "shop-1", payout_method: "promptpay", promptpay_id: "0812345678", bank_details: "" }} />);
+  database.query.upsert.mockReturnValue(database.query);
+  database.query.select.mockResolvedValue({ data: [{ shop_id: "shop-1" }, { shop_id: "shop-2" }], error: null });
+  render(<SettingsForm userId="user-1" shopIds={["shop-1", "shop-2"]} initial={{ ...identity, id: "shop-1", payout_method: "promptpay", promptpay_id: "0812345678", bank_details: "" }} />);
   await user.click(screen.getByRole("button", { name: "บันทึก" }));
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("บันทึกสำเร็จ"));
   expect(database.from).toHaveBeenCalledWith("seller_payout_profiles");
-  expect(database.query.upsert).toHaveBeenCalledWith({ shop_id: "shop-1", ...identity, payout_method: "promptpay", promptpay_id: "0812345678", bank_details: null }, { onConflict: "shop_id" });
+  // One profile for the account: every shop gets the same row.
+  const row = { ...identity, payout_method: "promptpay", promptpay_id: "0812345678", bank_details: null };
+  expect(database.query.upsert).toHaveBeenCalledWith([{ shop_id: "shop-1", ...row }, { shop_id: "shop-2", ...row }], { onConflict: "shop_id" });
 });
 
 it("reports a denied save without success or browser storage persistence", async () => {
@@ -155,8 +157,8 @@ it("reports a denied save without success or browser storage persistence", async
   sessionStorage.clear();
   vi.clearAllMocks();
   database.from.mockReturnValue(database.query);
-  for (const method of [database.query.upsert, database.query.select]) method.mockReturnValue(database.query);
-  database.query.single.mockResolvedValue({ data: null, error: { message: "Failing row contains national_id=1101700207030 address_line=12/3 หมู่ 4" } });
+  database.query.upsert.mockReturnValue(database.query);
+  database.query.select.mockResolvedValue({ data: null, error: { message: "Failing row contains national_id=1101700207030 address_line=12/3 หมู่ 4" } });
   render(<SettingsForm userId="user-1" initial={{ ...identity, id: "shop-1", payout_method: "promptpay", promptpay_id: "0812345678", bank_details: "" }} />);
   await user.click(screen.getByRole("button", { name: "บันทึก" }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("บันทึกไม่สำเร็จ กรุณาตรวจสอบข้อมูลและลองอีกครั้ง"));

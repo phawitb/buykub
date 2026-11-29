@@ -62,9 +62,9 @@ it.each([false, true])("highlights only the referral tab on /learn/affiliate (ha
 
 it("puts the selected shop's pages first, then a divider, then the account's", () => {
   const { container } = render(<DashboardNavigation hasShop isAdmin />);
-  expect(screen.getAllByRole("link").map(link => link.textContent)).toEqual(["ร้านค้าของฉัน", "Analytics", "ตั้งค่า", "รายการที่สั่งซื้อ", "รายได้จากลิงก์แนะนำ", "แอดมิน"]);
+  expect(screen.getAllByRole("link").map(link => link.textContent)).toEqual(["ร้านค้าของฉัน", "Analytics", "รายการที่สั่งซื้อ", "รายได้จากลิงก์แนะนำ", "ตั้งค่า", "แอดมิน"]);
   const divider = container.querySelector("hr");
-  expect(divider?.previousElementSibling?.textContent).toBe("ตั้งค่า");
+  expect(divider?.previousElementSibling?.textContent).toBe("Analytics");
   expect(divider?.nextElementSibling?.textContent).toBe("รายการที่สั่งซื้อ");
 });
 

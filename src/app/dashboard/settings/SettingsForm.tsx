@@ -9,9 +9,11 @@ import { parseBankDetails, serializeBankDetails, validateBankAccount, type BankA
 import { emptyPayoutIdentity, normalizePayoutName, validatePayoutIdentity, type PayoutIdentity, type PayoutIdentityErrors, type PayoutProfile } from "./payout-profile";
 import { WalletIcon } from "@/components/icons";
 
-export function SettingsForm({ initial, userId, saveSettings }: {
+export function SettingsForm({ initial, userId, shopIds, saveSettings }: {
   initial: Pick<PayoutProfile, "payout_method" | "promptpay_id" | "bank_details"> & Partial<PayoutIdentity> & { id: string };
   userId: string;
+  /** Every shop the account owns; they all share one payout profile. */
+  shopIds?: string[];
   saveSettings?: (payload: PayoutProfile) => Promise<void>;
 }) {
   const router = useRouter();
@@ -73,8 +75,9 @@ export function SettingsForm({ initial, userId, saveSettings }: {
     try {
       if (saveSettings) await saveSettings(payload);
       else {
+        const ids = shopIds?.length ? shopIds : [initial.id];
         const { error: dbError } = await createClient().from("seller_payout_profiles")
-          .upsert({ shop_id: initial.id, ...payload }, { onConflict: "shop_id" }).select("shop_id").single();
+          .upsert(ids.map(shop_id => ({ shop_id, ...payload })), { onConflict: "shop_id" }).select("shop_id");
         if (dbError) throw dbError;
       }
       setPromptpayId(normalizedPromptPay);
