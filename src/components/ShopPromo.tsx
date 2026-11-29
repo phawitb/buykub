@@ -4,7 +4,7 @@ import { ShopPromoPopup, type ShopPromoData } from "./ShopPromoPopup";
 
 /** The shop the home page advertises, and the line that sells it. */
 export const PROMO_SHOP_SLUG = "mysheet";
-const PROMO_HEADLINE = "คอร์สติวสอบตำรวจ สายอำนวยการ และ นสต.";
+const PROMO_HEADLINE = "คอร์สติวออนไลน์ 30 วันก่อนสอบ นักเรียนนายสิบตำรวจ";
 
 /**
  * Loads the advertised shop's live catalogue so the ad never shows a price or

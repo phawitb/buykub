@@ -11,7 +11,7 @@ describe("ShopSwitcher", () => {
   it("shows the active shop and offers another until the cap", () => {
     render(<ShopSwitcher shops={shops(2)} activeId="s1" />);
     expect(screen.getAllByText("Shop 1")[0]).toBeInTheDocument();
-    expect(screen.getByText("ร้านของคุณ 2/5")).toBeInTheDocument();
+    expect(screen.queryByText(/ร้านของคุณ/)).toBeNull();
     expect(screen.getByRole("link", { name: "+ เปิดร้านใหม่" })).toHaveAttribute("href", "/dashboard/products?create=1");
   });
   it("stops offering new shops at five", () => {
