@@ -17,6 +17,8 @@ import { SortableProducts } from "./SortableProducts";
 import type { ProductListItem } from "./ProductRow";
 import { ShareButton } from "@/app/[slug]/ShareButton";
 import { ShopImageUploader } from "../settings/ShopImageUploader";
+import { SHOP_LIMIT_MESSAGE } from "@/lib/shops/limits";
+import { selectActiveShop } from "../ShopSwitcher";
 
 type Shop = ShopAppearance & { id: string; published?: boolean };
 type Product = ProductListItem & { availableStock?: number };
@@ -127,11 +129,14 @@ export function MyShop({ initial, userId, products, desiredSlug = "", saveAppear
       if (editing === "name" || editing === "create") { setSlug(payload.slug); setName(payload.name); }
       if (editing === "bio" || editing === "create") setBio(payload.bio ?? "");
       setShopId(id); setPersistedSlug(payload.slug); setSaved(true); setEditing(null);
+      // A new shop becomes the one the dashboard manages; the oldest stays the default otherwise.
+      if (!shopId && id && !saveAppearance) await selectActiveShop(id).catch(() => undefined);
       if (!(await invalidatePublicCatalog())) setError(CATALOG_REFRESH_WARNING);
+      if (!shopId && !saveAppearance) router.replace("/dashboard/products");
       router.refresh();
     } catch (saveError) {
       const message = saveError && typeof saveError === "object" && "message" in saveError ? String(saveError.message) : "กรุณาลองอีกครั้ง";
-      setError(message.includes("duplicate") ? "ลิงก์นี้ถูกใช้แล้ว" : message);
+      setError(message.includes("duplicate") ? "ลิงก์นี้ถูกใช้แล้ว" : message.includes("shop_limit_reached") ? SHOP_LIMIT_MESSAGE : message);
     } finally { setSaving(false); }
   }
 

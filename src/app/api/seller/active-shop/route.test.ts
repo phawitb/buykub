@@ -1,0 +1,12 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+const m=vi.hoisted(()=>({getUser:vi.fn(),shop:vi.fn(),eq:vi.fn()}));
+vi.mock('@/lib/supabase/server',()=>({createClient:async()=>({auth:{getUser:m.getUser},from:()=>({select:()=>({eq:m.eq})})})}));
+import { POST } from './route';
+const id='11111111-2222-4333-8444-555555555555';
+const req=(body:unknown,origin='https://buykub.com')=>new Request('https://buykub.com/api/seller/active-shop',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
+beforeEach(()=>{vi.clearAllMocks();m.eq.mockReturnValue({eq:m.eq,maybeSingle:m.shop});m.getUser.mockResolvedValue({data:{user:{id:'owner',app_metadata:{provider:'google'}}}});m.shop.mockResolvedValue({data:{id},error:null});});
+it('remembers a shop the caller owns',async()=>{const res=await POST(req({shopId:id}));expect(res.status).toBe(200);expect(res.headers.get('set-cookie')).toContain(`bk_shop=${id}`);expect(res.headers.get('set-cookie')).toContain('HttpOnly');expect(m.eq).toHaveBeenCalledWith('owner_id','owner');});
+it('refuses a shop the caller does not own',async()=>{m.shop.mockResolvedValue({data:null,error:null});const res=await POST(req({shopId:id}));expect(res.status).toBe(403);expect(res.headers.get('set-cookie')).toBeNull();});
+it('rejects cross-origin requests',async()=>{expect((await POST(req({shopId:id},'https://evil.example'))).status).toBe(403);expect(m.getUser).not.toHaveBeenCalled();});
+it('rejects anything that is not a shop id',async()=>{expect((await POST(req({shopId:'x; Path=/'}))).status).toBe(400);});
+it('requires a signed-in Google user',async()=>{m.getUser.mockResolvedValue({data:{user:null}});expect((await POST(req({shopId:id}))).status).toBe(401);});

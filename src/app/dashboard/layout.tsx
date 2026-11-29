@@ -7,7 +7,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, shop } = await getSellerContext();
+  const { user, shop, shops } = await getSellerContext();
 
   return (
     <DashboardLayoutContent
@@ -22,6 +22,8 @@ export default async function DashboardLayout({
           ? { name: shop.name, slug: shop.slug, avatarUrl: shop.avatar_url }
           : null
       }
+      shops={shops.map(item => ({ id: item.id, name: item.name, slug: item.slug, avatarUrl: item.avatar_url }))}
+      activeShopId={shop?.id ?? null}
     >
       {children}
     </DashboardLayoutContent>

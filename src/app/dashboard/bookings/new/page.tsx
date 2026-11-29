@@ -1,19 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getSellerContext } from "@/lib/supabase/seller-context";
 import { ServiceNewForm } from "./ServiceNewForm";
 
 export default async function NewServicePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { data: shop } = await supabase
-    .from("shops")
-    .select("id")
-    .eq("owner_id", user!.id)
-    .maybeSingle();
+  const { shop, user } = await getSellerContext();
 
   if (!shop) redirect("/dashboard/settings");
 

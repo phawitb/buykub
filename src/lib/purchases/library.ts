@@ -138,11 +138,11 @@ export async function getPurchaseLibrary(): Promise<Purchase[]> {
  * would hand out real stock.
  */
 export async function getShopTryouts(): Promise<ShopTryout[]> {
-  const { user, supabase, shop } = await getSellerContext();
-  if (!shop) return [];
+  const { user, supabase, shops } = await getSellerContext();
+  if (!shops.length) return [];
   // The user-scoped client reads through RLS; file_path stays on the server.
   const { data, error } = await supabase.from("products").select("id, name, delivery_type, file_path, published, images, images_v2")
-    .eq("shop_id", shop.id).order("position", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true });
+    .in("shop_id", shops.map(shop => shop.id)).order("position", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true });
   if (error) throw new Error("โหลดสินค้าของร้านไม่สำเร็จ");
   const tryouts = (data ?? []).flatMap((row): ShopTryout[] => {
     const id = encodeURIComponent(row.id);

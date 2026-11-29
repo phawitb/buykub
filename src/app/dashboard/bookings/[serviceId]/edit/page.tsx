@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getSellerContext } from "@/lib/supabase/seller-context";
 import { ServiceNewForm, type ServiceFormValues } from "../../new/ServiceNewForm";
 
 export default async function EditServicePage({
@@ -9,15 +9,7 @@ export default async function EditServicePage({
   params: Promise<{ serviceId: string }>;
 }) {
   const { serviceId } = await params;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const { data: shop } = await supabase
-    .from("shops")
-    .select("id")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { supabase, shop, user } = await getSellerContext();
   if (!shop) redirect("/dashboard/settings");
 
   const { data: service } = await supabase

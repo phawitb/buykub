@@ -12,9 +12,9 @@ export async function POST(request: Request) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || !isGoogleUser(user)) return Response.json({ error: "Unauthorized" }, { status: 401, headers });
-    const { data: shop, error } = await supabase.from("shops").select("id").eq("owner_id", user.id).maybeSingle();
+    const { data: shops, error } = await supabase.from("shops").select("id").eq("owner_id", user.id).limit(1);
     if (error) throw error;
-    if (!shop) return Response.json({ error: "Forbidden" }, { status: 403, headers });
+    if (!shops?.length) return Response.json({ error: "Forbidden" }, { status: 403, headers });
     // Covers old slugs as well as new ones after a rename; only public data.
     revalidateTag(PUBLIC_CATALOG_TAG, { expire: 0 });
     return Response.json({ revalidated: true }, { headers });

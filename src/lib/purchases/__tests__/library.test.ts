@@ -126,13 +126,13 @@ describe("purchase library authorization", () => {
 
 describe("products from the seller's own shop", () => {
   function shopQuery(data: unknown[], error: unknown = null) {
-    const builder = { select: vi.fn(), eq: vi.fn(), order: vi.fn() } as Record<string, ReturnType<typeof vi.fn>> & { then?: unknown };
-    for (const key of ["select", "eq", "order"]) builder[key].mockReturnValue(builder);
+    const builder = { select: vi.fn(), in: vi.fn(), order: vi.fn() } as Record<string, ReturnType<typeof vi.fn>> & { then?: unknown };
+    for (const key of ["select", "in", "order"]) builder[key].mockReturnValue(builder);
     builder.then = (resolve: (value: unknown) => unknown) => resolve({ data, error });
     return builder;
   }
   it("is empty for buyers without a shop", async () => {
-    mocks.context.mockResolvedValue({ user, supabase: {}, shop: null });
+    mocks.context.mockResolvedValue({ user, supabase: {}, shop: null, shops: [] });
     expect(await getShopTryouts()).toEqual([]);
   });
   it("opens courses through the classroom, files through the owner route and keys in the dashboard, never exposing file paths", async () => {
@@ -142,10 +142,10 @@ describe("products from the seller's own shop", () => {
       { id: "e", name: "Empty", delivery_type: "file", file_path: null, published: true },
       { id: "k", name: "Key", delivery_type: "key", file_path: null, published: true, images: ["https://cdn/k.png"] },
     ]);
-    mocks.context.mockResolvedValue({ user, supabase: { from: vi.fn(() => products) }, shop: { id: "shop" } });
+    mocks.context.mockResolvedValue({ user, supabase: { from: vi.fn(() => products) }, shop: { id: "shop" }, shops: [{ id: "shop" }, { id: "second" }] });
     mocks.admin.mockReturnValue({ from: vi.fn(() => ({ select: () => ({ in: async () => ({ data: [], error: null }), eq: () => ({ in: async () => ({ data: [], error: null }) }) }) })) });
     const tryouts = await getShopTryouts();
-    expect(products.eq).toHaveBeenCalledWith("shop_id", "shop");
+    expect(products.in).toHaveBeenCalledWith("shop_id", ["shop", "second"]);
     expect(tryouts.map(t => [t.id, t.kind, t.href, t.published])).toEqual([
       ["c", "course", "/learn/c", true], ["f", "file", "/api/products/f/file", false], ["e", "file", null, true], ["k", "key", "/dashboard/products/k/edit", true],
     ]);
