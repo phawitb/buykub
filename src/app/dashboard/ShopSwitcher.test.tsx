@@ -30,3 +30,8 @@ describe("ShopSwitcher", () => {
     vi.unstubAllGlobals();
   });
 });
+
+it("shows the active shop's URL under its name on wide screens only", () => {
+  render(<ShopSwitcher shops={[{ id: "a", name: "Shop 1", slug: "shop-one", avatarUrl: null }]} activeId="a" />);
+  expect(screen.getByText("buykub.com/shop-one")).toHaveClass("hidden", "sm:block");
+});
