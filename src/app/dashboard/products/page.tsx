@@ -2,13 +2,17 @@ import { redirect } from "next/navigation";
 import { getSellerContext } from "@/lib/supabase/seller-context";
 import { normalizePreviewImages } from "@/features/products/previews";
 import { isMissingColumnError } from "@/lib/supabase/missing-column";
+import { MAX_SHOPS_PER_OWNER } from "@/lib/shops/limits";
 import { MyShop } from "./MyShop";
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ slug?: string; create?: string }> }) {
   const { slug: desiredSlug, create } = await searchParams;
-  const { supabase, user, shop: sellerShop } = await getSellerContext();
+  const { supabase, user, shop: sellerShop, shops } = await getSellerContext();
   if (!sellerShop && create !== "1" && !desiredSlug) redirect("/learn");
-  if (!sellerShop) return <MyShop key="new" userId={user.id} initial={null} products={[]} desiredSlug={desiredSlug} />;
+  // An owner opens another shop the same way, until the account reaches the cap.
+  const creating = !sellerShop || (create === "1" && shops.length < MAX_SHOPS_PER_OWNER);
+  if (creating) return <MyShop key="new" userId={user.id} initial={null} products={[]} desiredSlug={desiredSlug} />;
+  if (!sellerShop) redirect("/learn");
   const { data: shop, error: shopError } = await supabase.from("shops")
     .select("id, slug, name, bio, avatar_url, cover_url, accent_color, published")
     .eq("id", sellerShop.id).eq("owner_id", user.id).single();

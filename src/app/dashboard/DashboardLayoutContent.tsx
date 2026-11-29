@@ -4,6 +4,7 @@ import { BRAND_DOMAIN, BRAND_NAME } from "@/lib/brand";
 import { DashboardMain } from "./DashboardMain";
 import { DashboardNavigation } from "./DashboardNavigation";
 import { SignOutButton } from "./SignOutButton";
+import { ShopSwitcher, type SwitcherShop } from "./ShopSwitcher";
 
 type DashboardUser = {
   email: string | null;
@@ -21,11 +22,15 @@ export function DashboardLayoutContent({
   children,
   user,
   shop,
+  shops = [],
+  activeShopId = null,
   isAdmin = false,
 }: {
   children: React.ReactNode;
   user: DashboardUser;
   shop: DashboardShop;
+  shops?: SwitcherShop[];
+  activeShopId?: string | null;
   isAdmin?: boolean;
 }) {
   const displayName = shop?.name ?? user.fullName ?? user.email ?? BRAND_NAME;
@@ -35,6 +40,7 @@ export function DashboardLayoutContent({
     <div className="flex min-h-screen flex-col sm:flex-row">
       <header className="flex items-center justify-between border-b border-line bg-paper px-5 py-3 sm:hidden">
         <Link href="/" aria-label="BUYKUB"><BrandLogo className="text-lg" /></Link>
+        {activeShopId && <div className="mx-3 min-w-0 max-w-[14rem] flex-1"><ShopSwitcher shops={shops} activeId={activeShopId} /></div>}
         <SignOutButton />
       </header>
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-paper-dim px-5 py-6 sm:flex">
@@ -44,6 +50,8 @@ export function DashboardLayoutContent({
         >
           <BrandLogo className="text-lg" />
         </Link>
+
+        {activeShopId && <div className="-mt-6 mb-4"><ShopSwitcher shops={shops} activeId={activeShopId} /></div>}
 
         <DashboardNavigation hasShop={Boolean(shop)} isAdmin={isAdmin} />
 

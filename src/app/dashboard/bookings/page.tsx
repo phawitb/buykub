@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getSellerContext } from "@/lib/supabase/seller-context";
 import { BookingTabs } from "./BookingTabs";
 import { BookingRow } from "./BookingRow";
 import { ServiceRow } from "./ServiceRow";
@@ -8,16 +8,7 @@ import { PlusIcon } from "@/components/icons";
 const FREE_PLAN_LIMIT = 5;
 
 export default async function BookingsPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { data: shop } = await supabase
-    .from("shops")
-    .select("id")
-    .eq("owner_id", user!.id)
-    .maybeSingle();
+  const { supabase, shop } = await getSellerContext();
 
   if (!shop) {
     return (
