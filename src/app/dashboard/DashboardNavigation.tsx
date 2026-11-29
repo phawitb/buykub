@@ -63,7 +63,7 @@ export function DashboardNavigation({ mobile = false, hasShop, isAdmin = false }
           (item.href === "/dashboard/analytics" && pathname.startsWith("/dashboard/orders"));
         return (
           <Fragment key={item.href}>
-            {divides && <hr className="my-2 border-line" />}
+            {divides && <hr className="my-2 border-ink/20" />}
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
