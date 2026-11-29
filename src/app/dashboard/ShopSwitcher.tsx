@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BRAND_DOMAIN } from "@/lib/brand";
 import { MAX_SHOPS_PER_OWNER } from "@/lib/shops/limits";
 
 export type SwitcherShop = { id: string; name: string; slug: string; avatarUrl: string | null };
@@ -47,7 +48,11 @@ export function ShopSwitcher({ shops, activeId }: { shops: SwitcherShop[]; activ
     <details className="group relative">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-line bg-paper px-2.5 py-2 text-left [&::-webkit-details-marker]:hidden">
         <Avatar shop={active} />
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{active.name}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-ink">{active.name}</span>
+          {/* The mobile header has no room for the URL; the sidebar does. */}
+          <span className="hidden truncate text-[10px] text-muted sm:block">{BRAND_DOMAIN}/{active.slug}</span>
+        </span>
         <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-muted transition group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </summary>
       <div className="absolute inset-x-0 top-full z-50 mt-1 rounded-xl border border-line bg-paper p-1.5 shadow-lift-4">
